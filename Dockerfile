@@ -19,8 +19,8 @@ RUN npm install
 # Copy frontend application code
 COPY frontend/. .
 
-# Copy production environment variables
-COPY frontend/.env.local ./
+# Set production environment variable for build
+ENV NEXT_PUBLIC_API_URL=https://mahumsohail7890-todo-backend.hf.space
 
 # Build the Next.js application
 RUN npm run build
@@ -32,6 +32,7 @@ EXPOSE 7860
 ENV NODE_ENV=production
 ENV PORT=7860
 ENV HOSTNAME=0.0.0.0
+ENV NEXT_PUBLIC_API_URL=https://mahumsohail7890-todo-backend.hf.space
 
 # Start the application
 CMD ["npm", "start"]
