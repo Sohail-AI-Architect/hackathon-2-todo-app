@@ -19,6 +19,9 @@ RUN npm install
 # Copy frontend application code
 COPY frontend/. .
 
+# Copy production environment variables
+COPY frontend/.env.local ./
+
 # Build the Next.js application
 RUN npm run build
 
