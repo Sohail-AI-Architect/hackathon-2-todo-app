@@ -1,0 +1,123 @@
+name: Deploy to Kubernetes
+
+on:
+  push:
+    branches:
+      - 005-cloud-deployment
+    paths:
+      - 'k8s/**'
+      - 'services/**'
+      - 'backend/**'
+  workflow_run:
+    workflows: ["Build and Push Microservices"]
+    types:
+      - completed
+    branches:
+      - 005-cloud-deployment
+
+env:
+  HELM_VERSION: v3.13.0
+  NAMESPACE: todo-app
+  RELEASE_NAME: todo-chatbot
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'v1.28.0'
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+
+      - name: Verify cluster connection
+        run: kubectl cluster-info
+
+      - name: Create namespace if not exists
+        run: kubectl create namespace ${{ env.NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Create/update secrets
+        run: |
+          kubectl create secret generic todo-secrets \
+            --from-literal=DATABASE_URL="${{ secrets.DATABASE_URL }}" \
+            --from-literal=OPENROUTER_API_KEY="${{ secrets.OPENROUTER_API_KEY }}" \
+            --from-literal=BETTER_AUTH_SECRET="${{ secrets.BETTER_AUTH_SECRET }}" \
+            --from-literal=OPENAI_API_BASE="https://openrouter.ai/api/v1" \
+            --namespace ${{ env.NAMESPACE }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Lint Helm charts
+        run: helm lint k8s/helm/todo-chatbot
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade ${{ env.RELEASE_NAME }} k8s/helm/todo-chatbot \
+            --install \
+            --namespace ${{ env.NAMESPACE }} \
+            --set backend.image.tag=${{ github.sha }} \
+            --set notification.image.tag=${{ github.sha }} \
+            --set reminder.image.tag=${{ github.sha }} \
+            --set audit.image.tag=${{ github.sha }} \
+            --set websocket.image.tag=${{ github.sha }} \
+            --wait \
+            --timeout 10m
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/todo-backend -n ${{ env.NAMESPACE }}
+          kubectl rollout status deployment/todo-notification -n ${{ env.NAMESPACE }}
+          kubectl rollout status deployment/todo-reminder -n ${{ env.NAMESPACE }}
+          kubectl rollout status deployment/todo-audit -n ${{ env.NAMESPACE }}
+          kubectl rollout status deployment/todo-websocket -n ${{ env.NAMESPACE }}
+
+      - name: Check pod status
+        run: kubectl get pods -n ${{ env.NAMESPACE }} -o wide
+
+      - name: Verify Dapr components
+        run: |
+          kubectl get components -n ${{ env.NAMESPACE }}
+          kubectl get subscriptions -n ${{ env.NAMESPACE }}
+
+      - name: Get deployment status
+        run: |
+          echo "## Deployment Status" >> $GITHUB_STEP_SUMMARY
+          echo "```" >> $GITHUB_STEP_SUMMARY
+          kubectl get all -n ${{ env.NAMESPACE }} >> $GITHUB_STEP_SUMMARY
+          echo "```" >> $GITHUB_STEP_SUMMARY
+
+  rollback:
+    runs-on: ubuntu-latest
+    if: failure()
+    needs: deploy
+    
+    steps:
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+
+      - name: Rollback to previous revision
+        run: |
+          helm rollback ${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }}
+          echo "Deployment failed, rolled back to previous revision"

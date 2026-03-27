@@ -1,0 +1,20 @@
+# FastAPI Backend Dependencies
+# Phase II: Task CRUD with Authentication
+# Phase III: AI Chatbot (OpenAI Agents SDK, MCP Protocol)
+
+fastapi==0.109.0
+uvicorn==0.27.0
+sqlmodel==0.0.14
+python-jose[cryptography]==3.3.0
+pydantic==2.5.3
+python-dotenv==1.0.0
+passlib[bcrypt]==1.7.4
+alembic==1.13.1
+psycopg2-binary==2.9.11  # PostgreSQL adapter
+
+# Phase III: AI Chatbot Dependencies
+openai>=1.12.0  # OpenAI Agents SDK
+mcp>=1.0.0  # Official MCP Python SDK
+
+# Phase V: Event-Driven Architecture
+httpx>=0.26.0  # Async HTTP client for Dapr API

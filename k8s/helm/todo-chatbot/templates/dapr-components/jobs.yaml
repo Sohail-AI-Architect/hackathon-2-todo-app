@@ -1,0 +1,15 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: jobs
+  namespace: todo-app
+spec:
+  type: jobs.kafka
+  version: v1
+  metadata:
+  - name: kafkaBrokers
+    value: redpanda.redpanda.svc.cluster.local:9092
+  - name: consumerGroup
+    value: jobs-consumer
+  - name: authRequired
+    value: "false"

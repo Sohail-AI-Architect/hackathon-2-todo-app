@@ -1,0 +1,100 @@
+# Spec-Kit Configuration
+# Phase III: AI Todo Chatbot
+
+version: "3.0"
+
+project:
+  name: "Todo App Phase III"
+  branch: "003-ai-chatbot"
+  description: "AI-powered natural language chatbot interface for task management"
+
+phases:
+  phase1_setup:
+    status: "completed"
+    description: "Dependencies, environment variables, directory structure"
+    started_at: "2026-03-23"
+    completed_at: "2026-03-23"
+    tasks_completed:
+      - T001: Backend dependencies (openai, mcp)
+      - T002: Frontend dependencies (@assistant-ui/react)
+      - T003: Backend .env.example
+      - T004: Frontend .env.local.example
+      - T005: .gitignore update
+      - T006: backend/mcp_server/ structure
+      - T007: frontend/components/chat/ structure
+      - T008: Specification updates
+  phase2_database:
+    status: "pending"
+    description: "Conversation and Message SQLModel classes, migrations"
+  phase3_mcp_tools:
+    status: "pending"
+    description: "Implement 5 MCP tools for task operations"
+  phase4_chat_api:
+    status: "pending"
+    description: "Chat endpoint with OpenAI Agents SDK integration"
+  phase5_frontend:
+    status: "pending"
+    description: "Chat page, ChatKit integration, sidebar"
+  phase6_testing:
+    status: "pending"
+    description: "Integration testing, error handling, polish"
+
+features:
+  - id: "ai-chatbot"
+    name: "AI Todo Chatbot Interface"
+    status: "in_progress"
+    priority: "P1"
+  - id: "conversation-history"
+    name: "Conversation Persistence"
+    status: "planned"
+    priority: "P2"
+  - id: "task-preview-sidebar"
+    name: "Live Task Preview Sidebar"
+    status: "planned"
+    priority: "P3"
+  - id: "friendly-errors"
+    name: "Friendly Error Handling"
+    status: "planned"
+    priority: "P4"
+
+tech_stack:
+  frontend:
+    framework: "Next.js 16+"
+    language: "TypeScript 5+"
+    styling: "Tailwind CSS"
+    chat_ui: "@assistant-ui/react"
+    auth: "Better Auth (JWT plugin)"
+  backend:
+    framework: "FastAPI"
+    language: "Python 3.11+"
+    orm: "SQLModel"
+    database: "Neon PostgreSQL"
+    jwt: "python-jose"
+    ai: "OpenAI Agents SDK"
+    mcp: "Official MCP Python SDK"
+    llm: "OpenRouter (qwen/qwen3-coder:free)"
+
+structure:
+  monorepo: true
+  directories:
+    - "backend/"
+    - "frontend/"
+    - "specs/"
+    - ".qwen/agents/"
+    - ".qwen/skills/"
+    - ".spec-kit/"
+
+spec_references:
+  features: "specs/003-ai-chatbot/"
+  api: "specs/003-ai-chatbot/contracts/"
+  database: "specs/003-ai-chatbot/data-model.md"
+  ui: "specs/003-ai-chatbot/spec.md"
+
+# Agent coordination
+agents:
+  orchestrator: "monorepo-orchestrator"
+  backend: "fastapi-backend-api-agent"
+  frontend: "nextjs-frontend-builder"
+  ai: "ai-chatbot-integrator"
+  mcp: "mcp-tools-specialist"
+  testing: "testing-validation-agent"

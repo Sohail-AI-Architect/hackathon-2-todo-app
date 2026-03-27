@@ -1,0 +1,338 @@
+# API Contract: AI Chatbot Chat Endpoint
+
+**Feature**: 003-ai-chatbot  
+**Date**: 2026-03-23  
+**Base URL**: `http://localhost:8000/api`  
+**Authentication**: Bearer JWT (required)
+
+---
+
+## Overview
+
+This document defines the REST API contract for the Phase III AI chatbot chat endpoint. All requests require valid JWT authentication and enforce strict user isolation.
+
+---
+
+## Endpoint: POST /api/{user_id}/chat
+
+**Description**: Send a natural language message to the AI assistant and receive a response.
+
+### Authentication
+
+Every request MUST include the `Authorization` header:
+
+```
+Authorization: Bearer <jwt_token>
+```
+
+**Token Source**: Better Auth session (frontend attaches automatically)
+
+**Error Responses**:
+- `401 Unauthorized` - Missing or invalid token
+- `403 Forbidden` - user_id mismatch (token user ≠ path user_id)
+
+### Request
+
+**Path Parameters**:
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| user_id | str | User's ID from JWT token (must match) |
+
+**Request Body**:
+```json
+{
+  "conversation_id": 123,
+  "message": "add task buy groceries"
+}
+```
+
+**Fields**:
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| conversation_id | int | No | Existing conversation ID (omit/null for new) |
+| message | str | Yes | User's natural language input |
+
+### Response
+
+**Success Response** (`200 OK`):
+```json
+{
+  "conversation_id": 123,
+  "response": "Added 'buy groceries' as task #12.",
+  "tool_calls": [
+    {
+      "tool": "add_task",
+      "args": {
+        "user_id": "user-abc-123",
+        "title": "buy groceries",
+        "description": null
+      },
+      "result": {
+        "task_id": 12,
+        "status": "created",
+        "title": "buy groceries"
+      }
+    }
+  ]
+}
+```
+
+**Fields**:
+| Field | Type | Description |
+|-------|------|-------------|
+| conversation_id | int | Conversation ID (new or existing) |
+| response | str | Final assistant message to display |
+| tool_calls | array | Optional - tool executions for debugging |
+
+### Error Responses
+
+**401 Unauthorized** (Missing/Invalid Token):
+```json
+{
+  "detail": "Missing authentication token"
+}
+```
+
+**403 Forbidden** (User ID Mismatch):
+```json
+{
+  "detail": "User ID mismatch"
+}
+```
+
+**404 Not Found** (Conversation Not Found):
+```json
+{
+  "detail": "Conversation not found"
+}
+```
+
+**500 Internal Server Error** (LLM Unavailable):
+```json
+{
+  "detail": "I'm having trouble right now, please try again in a moment"
+}
+```
+
+---
+
+## Example Usage
+
+### Example 1: New Conversation
+
+```bash
+curl -X POST http://localhost:8000/api/user-abc-123/chat \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "add task buy milk"
+  }'
+```
+
+**Response**:
+```json
+{
+  "conversation_id": 456,
+  "response": "Added 'buy milk' as task #15.",
+  "tool_calls": [
+    {
+      "tool": "add_task",
+      "args": {"user_id": "user-abc-123", "title": "buy milk", "description": null},
+      "result": {"task_id": 15, "status": "created", "title": "buy milk"}
+    }
+  ]
+}
+```
+
+### Example 2: Continue Existing Conversation
+
+```bash
+curl -X POST http://localhost:8000/api/user-abc-123/chat \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "conversation_id": 456,
+    "message": "now show me all my tasks"
+  }'
+```
+
+**Response**:
+```json
+{
+  "conversation_id": 456,
+  "response": "You have 2 pending tasks:\n- Buy milk (#15)\n- Call doctor (#10)",
+  "tool_calls": [
+    {
+      "tool": "list_tasks",
+      "args": {"user_id": "user-abc-123", "status": "all"},
+      "result": [
+        {"id": 15, "title": "Buy milk", "completed": false},
+        {"id": 10, "title": "Call doctor", "completed": false}
+      ]
+    }
+  ]
+}
+```
+
+### Example 3: Complete Task
+
+```bash
+curl -X POST http://localhost:8000/api/user-abc-123/chat \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "conversation_id": 456,
+    "message": "mark task 15 as done"
+  }'
+```
+
+**Response**:
+```json
+{
+  "conversation_id": 456,
+  "response": "Task #15 marked as complete. Great job!",
+  "tool_calls": [
+    {
+      "tool": "complete_task",
+      "args": {"user_id": "user-abc-123", "task_id": 15},
+      "result": {"task_id": 15, "status": "completed", "title": "Buy milk"}
+    }
+  ]
+}
+```
+
+---
+
+## MCP Tools Reference
+
+The AI assistant uses exactly 5 MCP tools:
+
+### 1. add_task
+**Purpose**: Create a new task
+
+**Parameters**:
+- `user_id` (str, required): Owner's user ID
+- `title` (str, required): Task title (1-200 chars)
+- `description` (str, optional): Task description (0-1000 chars)
+
+**Returns**:
+```json
+{
+  "task_id": 12,
+  "status": "created",
+  "title": "buy groceries"
+}
+```
+
+### 2. list_tasks
+**Purpose**: List user's tasks
+
+**Parameters**:
+- `user_id` (str, required): Owner's user ID
+- `status` (str, optional): "all" (default), "pending", or "completed"
+
+**Returns**:
+```json
+[
+  {"id": 12, "title": "Buy groceries", "completed": false},
+  {"id": 10, "title": "Call doctor", "completed": false}
+]
+```
+
+### 3. complete_task
+**Purpose**: Mark task as complete
+
+**Parameters**:
+- `user_id` (str, required): Owner's user ID
+- `task_id` (int, required): Task ID to complete
+
+**Returns**:
+```json
+{
+  "task_id": 12,
+  "status": "completed",
+  "title": "Buy groceries"
+}
+```
+
+### 4. delete_task
+**Purpose**: Delete a task
+
+**Parameters**:
+- `user_id` (str, required): Owner's user ID
+- `task_id` (int, required): Task ID to delete
+
+**Returns**:
+```json
+{
+  "task_id": 12,
+  "status": "deleted",
+  "title": "Buy groceries"
+}
+```
+
+### 5. update_task
+**Purpose**: Update task title/description
+
+**Parameters**:
+- `user_id` (str, required): Owner's user ID
+- `task_id` (int, required): Task ID to update
+- `title` (str, optional): New title
+- `description` (str, optional): New description
+
+**Returns**:
+```json
+{
+  "task_id": 12,
+  "status": "updated",
+  "title": "Buy milk and eggs"
+}
+```
+
+---
+
+## Intent → Tool Mapping
+
+The AI assistant maps natural language to tools:
+
+| User Intent | Keywords | Tool |
+|-------------|----------|------|
+| Create task | "add", "create", "remember" | add_task |
+| List tasks | "show", "list", "what are my", "pending", "completed" | list_tasks |
+| Complete task | "done", "complete", "finished", "mark as done" | complete_task |
+| Delete task | "delete", "remove", "cancel" | delete_task |
+| Update task | "change", "update", "edit", "rename" | update_task |
+
+---
+
+## Rate Limiting
+
+**OpenRouter Free Tier**:
+- Requests per minute: Varies by model
+- Tokens per day: Limited
+- Fallback: Implement retry with exponential backoff
+
+**Recommendation**: Show friendly message if rate limited:
+```json
+{
+  "detail": "I'm getting too many requests. Please wait a moment and try again."
+}
+```
+
+---
+
+## Security Notes
+
+1. **JWT Verification**: Middleware validates token before endpoint logic
+2. **User ID Match**: Path user_id MUST match token user_id (403 on mismatch)
+3. **No Sensitive Data**: Responses never include API keys, internal IDs, or stack traces
+4. **Tool Validation**: All MCP tools validate user_id against authenticated user
+5. **Logging**: Minimal logging (no API keys in logs)
+
+---
+
+## References
+
+- **Specification**: [spec.md](./spec.md)
+- **Data Model**: [data-model.md](../data-model.md)
+- **Constitution**: [.specify/memory/constitution.md](../../../.specify/memory/constitution.md)

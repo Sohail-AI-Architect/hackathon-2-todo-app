@@ -1,0 +1,21 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: kafka-pubsub
+  namespace: todo-app
+spec:
+  type: pubsub.kafka
+  version: v1
+  metadata:
+  - name: brokers
+    value: redpanda.redpanda.svc.cluster.local:9092
+  - name: consumerGroup
+    value: todo-services
+  - name: authRequired
+    value: "false"
+  - name: maxMessageBytes
+    value: 1048576
+  - name: consumeBatchSize
+    value: 10
+  - name: maxWaitTime
+    value: 1000

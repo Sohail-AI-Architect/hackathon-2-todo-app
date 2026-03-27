@@ -1,0 +1,30 @@
+# Phase IV: Frontend Dockerfile - Minimal Local Build
+# Uses existing node_modules and .next build
+# NO changes to Phase III source code
+
+FROM node:20-slim
+
+WORKDIR /app
+
+# Copy only what exists
+COPY node_modules/ ./node_modules/
+COPY .next/ ./.next/
+COPY package.json ./
+COPY next.config.* ./
+
+# Set environment
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+# Create non-root user
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs && \
+    chown -R nextjs:nodejs /app
+
+USER nextjs
+
+EXPOSE 3000
+
+CMD ["node", "node_modules/next/dist/bin/next", "start"]

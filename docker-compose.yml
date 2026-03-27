@@ -1,0 +1,96 @@
+# Docker Compose for Local Full-Stack Development
+# Phase II: Task CRUD with Authentication
+# 
+# Usage:
+#   docker-compose up              # Start both services
+#   docker-compose up backend      # Start backend only
+#   docker-compose up frontend     # Start frontend only
+#   docker-compose down            # Stop all services
+#   docker-compose logs -f         # View logs
+
+version: "3.8"
+
+services:
+  # ─────────────────────────────────────────────────────────────
+  # Backend Service - FastAPI + Python
+  # ─────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: todo-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Load from .env file (create from .env.example)
+      - DATABASE_URL=${DATABASE_URL}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
+    volumes:
+      # Mount backend directory for hot-reload during development
+      - ./backend:/app
+      # Persist Python packages to avoid reinstall on every change
+      - backend_venv:/app/.venv
+    command: uvicorn main:app --reload --host 0.0.0.0 --port 8000
+    working_dir: /app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Frontend Service - Next.js + Node
+  # ─────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: todo-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # Load from .env.local file (create from .env.local.example)
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    volumes:
+      # Mount frontend directory for hot-reload during development
+      - ./frontend:/app
+      # Exclude node_modules to prevent host/container conflicts
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+    working_dir: /app
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+# ─────────────────────────────────────────────────────────────
+# Volumes
+# ─────────────────────────────────────────────────────────────
+volumes:
+  # Persist Python virtual environment for backend
+  backend_venv:
+    name: todo-backend-venv
+
+# ─────────────────────────────────────────────────────────────
+# Networks
+# ─────────────────────────────────────────────────────────────
+networks:
+  todo-network:
+    name: todo-network
+    driver: bridge

@@ -1,0 +1,90 @@
+# Default values for todo-chatbot
+# This is a YAML-formatted file.
+
+# Global configuration
+namespace: todo-app
+
+# Frontend configuration (Next.js)
+frontend:
+  image:
+    repository: todo-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicas: 1
+  service:
+    type: NodePort
+    port: 80
+    targetPort: 3000
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 3000
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 3000
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+# Backend configuration (FastAPI)
+backend:
+  image:
+    repository: todo-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicas: 1
+  service:
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 8000
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+# Secrets configuration
+# IMPORTANT: These values are from Phase III .env files - DO NOT COMMIT to version control
+secrets:
+  # Database connection (Neon PostgreSQL - unchanged from Phase III)
+  databaseUrl: "postgresql://neondb_owner:npg_iZKl84fUYBkg@ep-orange-flower-a7frlsz8-pooler.ap-southeast-2.aws.neon.tech/neondb?sslmode=require"
+
+  # OpenRouter API key (from Phase III)
+  openrouterApiKey: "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"
+
+  # Better Auth secret (must match Phase III frontend)
+  betterAuthSecret: "zUbHH0fuh2m7hK7AbMzblkaQzo26f7w3"
+
+  # OpenAI API base (OpenRouter endpoint - unchanged from Phase III)
+  openaiApiBase: "https://openrouter.ai/api/v1"
+
+# Ingress configuration (optional)
+ingress:
+  enabled: false
+  className: nginx
+  host: chat.local
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /

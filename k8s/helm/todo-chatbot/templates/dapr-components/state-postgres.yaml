@@ -1,0 +1,17 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: state-postgres
+  namespace: todo-app
+spec:
+  type: state.postgresql
+  version: v1
+  metadata:
+  - name: connectionString
+    secretKeyRef:
+      name: todo-secrets
+      key: DATABASE_URL
+  - name: tableName
+    value: dapr_state
+auth:
+  secretStore: todo-secrets
