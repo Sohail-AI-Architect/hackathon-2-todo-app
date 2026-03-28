@@ -1,7 +1,7 @@
 # Hugging Face Spaces Backend Dockerfile
-# Node.js 18 with port 7860
+# Node.js 20 with port 7860 (required for Next.js 16+)
 
-FROM node:18-slim
+FROM node:20-slim
 
 WORKDIR /app
 
