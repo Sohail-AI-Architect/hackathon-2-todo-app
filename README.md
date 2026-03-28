@@ -59,3 +59,5 @@ NEXT_PUBLIC_API_URL=http://localhost:7860
 ## License
 
 MIT
+
+<!-- Build trigger: Node.js v20 upgrade -->
