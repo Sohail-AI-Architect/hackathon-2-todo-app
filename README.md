@@ -61,3 +61,4 @@ NEXT_PUBLIC_API_URL=http://localhost:7860
 MIT
 
 <!-- Build trigger: Node.js v20 upgrade -->
+# hackathon-2-todo-app
