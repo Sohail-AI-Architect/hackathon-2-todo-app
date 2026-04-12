@@ -2,13 +2,13 @@ import { signOut, getCurrentUser } from './auth';
 
 /**
  * API Client for Todo App Backend
- * 
+ *
  * All API calls automatically include JWT authentication token
  * from the current Better Auth session. Invalid/expired tokens
  * trigger automatic sign-out and redirect to login.
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://iqra-sohail-2025-hackathon-2-backend.hf.space';
 
 /**
  * Task Types

@@ -61,13 +61,13 @@ def root() -> dict:
 
 
 # Include task routes
-app.include_router(tasks.router)
+app.include_router(tasks.router, prefix="/tasks")
 
 # Include auth routes
-app.include_router(auth.router)
+app.include_router(auth.router, prefix="/auth")
 
 # Include chat routes
-app.include_router(chat.router)
+app.include_router(chat.router, prefix="/chat")
 
 
 # Get current user endpoint
