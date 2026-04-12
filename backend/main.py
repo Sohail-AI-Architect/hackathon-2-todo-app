@@ -27,10 +27,7 @@ app = FastAPI(
 # Allows frontend at http://localhost:3000 to access backend API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",  # Next.js development server
-        "http://127.0.0.1:3000",  # Alternative localhost
-    ],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],  # Allow all HTTP methods (GET, POST, PUT, DELETE, PATCH)
     allow_headers=["*"],  # Allow all headers (including Authorization)
