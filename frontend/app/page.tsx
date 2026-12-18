@@ -1,103 +1,104 @@
-import Link from 'next/link';
+﻿import Link from "next/link";
+import { ArrowRight, CheckCircle2, MessageSquare, Shield, Sparkles, BarChart3 } from "lucide-react";
+import { ThemeToggle } from "@/components/providers/theme-toggle";
+
+const features = [
+  { icon: CheckCircle2, title: "Task clarity", desc: "Capture, edit, and complete tasks with a clean, focused workflow." },
+  { icon: BarChart3, title: "Progress insight", desc: "See what is done and what needs attention with simple analytics." },
+  { icon: MessageSquare, title: "AI assistant", desc: "Manage tasks in natural language with the built-in chat assistant." },
+  { icon: Shield, title: "Private by design", desc: "Authenticated sessions keep your personal workspace secure." },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center py-16">
-      <div className="text-center space-y-8 max-w-3xl">
-        {/* Hero Section */}
-        <div className="space-y-4">
-          <h1 className="text-6xl font-bold tracking-tight text-gray-900">
-            Manage Your Tasks
-            <span className="block text-blue-600 mt-2">Effortlessly</span>
-          </h1>
-          <p className="text-2xl text-gray-600 max-w-2xl mx-auto">
-            A simple, secure task management application to help you stay organized and productive.
-          </p>
-        </div>
-
-        {/* CTA Buttons */}
-        <div className="flex gap-4 justify-center pt-8">
-          <Link
-            href="/login"
-            className="btn-primary text-lg px-10 py-4 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/signup"
-            className="btn-secondary text-lg px-10 py-4 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
-          >
-            Get Started
-          </Link>
-        </div>
-
-        {/* Features Grid */}
-        <div className="mt-16 pt-12 border-t border-gray-200">
-          <h2 className="text-3xl font-semibold text-gray-800 mb-8">
-            Why Choose Todo App?
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="card hover:shadow-lg transition-shadow duration-200">
-              <div className="text-blue-600 text-4xl mb-3">✓</div>
-              <h3 className="font-semibold text-gray-900 mb-2 text-lg">Create Tasks</h3>
-              <p className="text-gray-600">
-                Quickly add new tasks with titles and descriptions
-              </p>
-            </div>
-            <div className="card hover:shadow-lg transition-shadow duration-200">
-              <div className="text-green-600 text-4xl mb-3">📋</div>
-              <h3 className="font-semibold text-gray-900 mb-2 text-lg">Stay Organized</h3>
-              <p className="text-gray-600">
-                Keep track of all your tasks in one centralized place
-              </p>
-            </div>
-            <div className="card hover:shadow-lg transition-shadow duration-200">
-              <div className="text-purple-600 text-4xl mb-3">✏️</div>
-              <h3 className="font-semibold text-gray-900 mb-2 text-lg">Edit & Delete</h3>
-              <p className="text-gray-600">
-                Update or remove tasks as your priorities change
-              </p>
-            </div>
-            <div className="card hover:shadow-lg transition-shadow duration-200">
-              <div className="text-red-600 text-4xl mb-3">🔒</div>
-              <h3 className="font-semibold text-gray-900 mb-2 text-lg">Secure & Private</h3>
-              <p className="text-gray-600">
-                Your tasks are protected with JWT authentication
-              </p>
-            </div>
+    <main className="min-h-screen px-4 pb-16 pt-6 sm:px-8">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 py-4">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--gold-soft)] text-[var(--gold)] font-semibold">T</div>
+          <div>
+            <div className="text-lg font-semibold tracking-tight text-[var(--text)]">TaskFlow</div>
+            <div className="text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">AI Todo Workspace</div>
           </div>
-        </div>
-
-        {/* Quick Start Guide */}
-        <div className="mt-16 bg-white rounded-xl shadow-md p-8 border border-gray-200">
-          <h3 className="text-2xl font-semibold text-gray-800 mb-6">
-            How It Works
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-3">
-                1
-              </div>
-              <h4 className="font-medium text-gray-900 mb-2">Sign Up</h4>
-              <p className="text-gray-600">Create your free account in seconds</p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-green-600 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-3">
-                2
-              </div>
-              <h4 className="font-medium text-gray-900 mb-2">Add Tasks</h4>
-              <p className="text-gray-600">Start adding your tasks and stay organized</p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-purple-600 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-3">
-                3
-              </div>
-              <h4 className="font-medium text-gray-900 mb-2">Stay Productive</h4>
-              <p className="text-gray-600">Track progress and accomplish more</p>
-            </div>
-          </div>
+        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/login" className="hidden sm:inline-flex text-sm text-[var(--muted)] hover:text-[var(--text)]">Sign in</Link>
+          <ThemeToggle />
+          <Link href="/signup" className="btn-primary !px-4 !py-2.5 text-sm">Get started <ArrowRight className="size-4" /></Link>
         </div>
       </div>
-    </div>
+
+      <section className="mx-auto grid w-full max-w-7xl gap-10 pb-10 pt-10 lg:grid-cols-[1.1fr_.9fr] lg:items-end lg:pt-16">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--gold-soft)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
+            <Sparkles className="size-3.5" /> Premium task management
+          </p>
+          <h1 className="mt-6 max-w-4xl font-display text-5xl font-semibold leading-[1.02] tracking-tight text-[var(--text)] sm:text-6xl lg:text-7xl">
+            Your work,
+            <span className="block text-[var(--gold)]">beautifully organized.</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted)]">
+            TaskFlow brings tasks, progress, and an AI assistant into one calm workspace. Plan clearly, act faster, and finish what matters.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link href="/signup" className="btn-primary">Create free workspace <ArrowRight className="size-4" /></Link>
+            <Link href="/login" className="btn-secondary">Sign in</Link>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-6 text-sm text-[var(--muted)]">
+            <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />Real task CRUD</span>
+            <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />AI chat assistant</span>
+            <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />Dark & light mode</span>
+          </div>
+        </div>
+
+        <div className="glass-panel rounded-[28px] p-6 sm:p-8">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--gold)]">Today</p>
+              <h2 className="mt-2 text-2xl font-semibold text-[var(--text)]">A calmer to-do list</h2>
+            </div>
+            <div className="rounded-full border border-[var(--border-strong)] bg-[var(--gold-soft)] px-3 py-1 text-xs font-medium text-[var(--gold)]">Live workspace</div>
+          </div>
+          <div className="mt-5 space-y-3">
+            {["Review project priorities", "Prepare client follow-up", "Ask AI to summarize pending tasks"].map((item, i) => (
+              <div key={item} className="flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-solid)]/60 px-4 py-4">
+                <div className={`flex h-6 w-6 items-center justify-center rounded-full border ${i === 0 ? "border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold)]" : "border-[var(--border)] text-transparent"}`}>
+                  <CheckCircle2 className="size-3.5" />
+                </div>
+                <div className="flex-1">
+                  <p className={`text-sm font-medium ${i===0 ? "text-[var(--muted)] line-through" : "text-[var(--text)]"}`}>{item}</p>
+                </div>
+                <span className="text-xs text-[var(--muted)]">{i===0?"Done":"Today"}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-5">
+            {[["12","Tasks"],["8","Completed"],["AI","Assistant"]].map(([v,l]) => (
+              <div key={l} className="rounded-2xl bg-[var(--bg-elev)]/70 p-4 text-center">
+                <div className="text-xl font-semibold text-[var(--text)]">{v}</div>
+                <div className="mt-1 text-xs text-[var(--muted)]">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-7xl py-8">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">Why TaskFlow</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--text)]">Everything you need, nothing noisy.</h2>
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {features.map((f) => (
+            <div key={f.title} className="card hover:-translate-y-1 transition-transform duration-200">
+              <div className="mb-4 inline-flex rounded-xl border border-[var(--border-strong)] bg-[var(--gold-soft)] p-3 text-[var(--gold)]"><f.icon className="size-5" /></div>
+              <h3 className="text-lg font-semibold text-[var(--text)]">{f.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }

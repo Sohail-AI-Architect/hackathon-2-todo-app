@@ -1,9 +1,11 @@
-'use client';
+ 'use client';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/auth-provider';
+import Link from 'next/link';
 import { LogOut, User } from 'lucide-react';
+import { useAuth } from '@/lib/auth-provider';
+import { ThemeToggle } from '@/components/providers/theme-toggle';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -13,29 +15,24 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { session, isLoading, logout } = useAuth();
   const router = useRouter();
 
-  // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoading && !session) {
       router.push('/login');
     }
   }, [session, isLoading, router]);
 
-  // Show loading state while checking session
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-6 text-lg text-gray-600 font-medium">Loading your dashboard...</p>
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="card glass-panel text-center">
+          <div className="animate-spin rounded-full h-14 w-14 border-b-2 border-[var(--gold)] mx-auto"></div>
+          <p className="mt-6 text-base text-[var(--muted)] font-medium">Loading your workspace...</p>
         </div>
       </div>
     );
   }
 
-  // If not authenticated, don't render anything (redirect will happen)
-  if (!session) {
-    return null;
-  }
+  if (!session) return null;
 
   const handleLogout = async () => {
     await logout();
@@ -43,56 +40,41 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      {/* Sticky Navbar */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg shadow-md border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo/Title */}
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-sm">
-                <span className="text-white font-bold text-lg">✓</span>
-              </div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
-                Todo App
-              </h1>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg-elev)]/75 backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link href="/dashboard" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--gold-soft)] text-[var(--gold)] font-semibold">T</div>
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-[var(--text)]">TaskFlow</h1>
+              <p className="hidden text-[11px] text-[var(--muted)] sm:block">Premium task workspace</p>
             </div>
+          </Link>
 
-            {/* User Info & Logout */}
-            <div className="flex items-center space-x-4">
-              {/* User Info Chip */}
-              <div className="hidden sm:flex items-center space-x-2 px-4 py-2 bg-gray-50 rounded-full border border-gray-200">
-                <User className="w-4 h-4 text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">
-                  {session.user.email}
-                </span>
-              </div>
-
-              {/* Logout Button */}
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                aria-label="Sign out"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link href="/chat" className="btn-secondary !px-4 !py-2 text-sm">AI chat</Link>
+            <div className="hidden md:flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+              <User className="h-4 w-4 text-[var(--muted)]" />
+              <span className="max-w-[180px] truncate text-sm text-[var(--muted)]">{session.user.email}</span>
             </div>
+            <ThemeToggle />
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:bg-[var(--surface-hover)]"
+              aria-label="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {children}
-      </main>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
 
-      {/* Footer */}
-      <footer className="bg-white/50 backdrop-blur-sm border-t border-gray-200 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <p className="text-center text-sm text-gray-500">
-            © {new Date().getFullYear()} Todo App. Crafted with ❤️ using Next.js & FastAPI.
-          </p>
+      <footer className="border-t border-[var(--border)] bg-[var(--bg-elev)]/40">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <p className="text-center text-sm text-[var(--muted)]">? {new Date().getFullYear()} TaskFlow. Built with Next.js & FastAPI.</p>
         </div>
       </footer>
     </div>

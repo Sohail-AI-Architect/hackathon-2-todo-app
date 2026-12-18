@@ -52,7 +52,7 @@ function EmptyState({ onAddTask }: { onAddTask?: () => void }) {
         <div className="text-4xl">☕</div>
       </div>
       <h3 className="text-xl font-bold text-gray-900 mb-2">
-        All done for today! Time to relax.
+        All done for today. Time to relax.
       </h3>
       <p className="text-gray-500 mb-6 max-w-md mx-auto">
         You've completed all your tasks. Take a break and come back when you're ready to add more.

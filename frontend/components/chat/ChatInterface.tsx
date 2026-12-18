@@ -22,7 +22,7 @@ export default function ChatInterface({ userId }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: "Hi! I'm your Todo AI assistant. I can help you manage your tasks using natural language.\n\nTry saying:\n• \"Add task buy groceries\"\n• \"Show my pending tasks\"\n• \"Complete task 1\"\n• \"Delete task 3\"",
+      content: "Hi! I'm your TaskFlow AI assistant. I can help you manage your tasks using natural language.\n\nTry saying:\n- \"Add task buy groceries\"\n- \"Show my pending tasks\"\n- \"Complete task 1\"\n- \"Delete task 3\"",
     },
   ]);
   const [input, setInput] = useState('');
@@ -33,10 +33,10 @@ export default function ChatInterface({ userId }: ChatInterfaceProps) {
 
   // Quick reply suggestions
   const quickReplies = [
-    { label: '➕ Add task', text: 'Add a new task' },
-    { label: '📋 Show pending', text: 'Show my pending tasks' },
-    { label: '📝 Show all', text: 'Show all tasks' },
-    { label: '❓ Help', text: 'What can you do?' },
+    { label: '+ Add task', text: 'Add a new task' },
+    { label: 'Pending', text: 'Show my pending tasks' },
+    { label: 'Show all', text: 'Show all tasks' },
+    { label: 'Help', text: 'What can you do?' },
   ];
 
   // Load auth token from localStorage on mount

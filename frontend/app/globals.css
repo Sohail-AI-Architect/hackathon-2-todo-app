@@ -1,56 +1,137 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
-/* Custom base styles */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --bg: #f7f4ed;
+  --bg-elev: #fffaf3;
+  --surface: rgba(255,255,255,0.78);
+  --surface-solid: #ffffff;
+  --surface-hover: rgba(23,32,51,0.05);
+  --border: rgba(23,32,51,0.12);
+  --border-strong: rgba(154,111,47,0.28);
+  --text: #172033;
+  --muted: #5f6f85;
+  --muted-2: #7a8698;
+  --gold: #b28a4a;
+  --gold-soft: rgba(178,138,74,0.12);
+  --navy: #172033;
+  --danger: #d95c67;
+  --success: #2f9e77;
+  --shadow: 0 20px 50px -32px rgba(23,32,51,0.22);
+  --ring: rgba(178,138,74,0.35);
+  --grid: rgba(23,32,51,0.045);
+}
+.dark {
+  --bg: #080f20;
+  --bg-elev: #0d182f;
+  --surface: rgba(19,32,58,0.62);
+  --surface-solid: #101c36;
+  --surface-hover: rgba(255,255,255,0.05);
+  --border: rgba(255,255,255,0.1);
+  --border-strong: rgba(212,184,124,0.3);
+  --text: #f2f4f8;
+  --muted: #93a0b8;
+  --muted-2: #aeb8ca;
+  --gold: #d4b87c;
+  --gold-soft: rgba(212,184,124,0.12);
+  --navy: #f2f4f8;
+  --danger: #e0626b;
+  --success: #6fd7b4;
+  --shadow: 0 24px 60px -32px rgba(0,0,0,0.75);
+  --ring: rgba(212,184,124,0.45);
+  --grid: rgba(255,255,255,0.04);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
+html { scroll-behavior: smooth; }
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background: var(--bg);
+  color: var(--text);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(95,143,194,0.14), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 90% 18%, rgba(194,161,99,0.12), transparent 70%);
+  min-height: 100vh;
+}
+.dark body, .dark {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(48,76,133,0.32), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 90% 18%, rgba(194,161,99,0.08), transparent 70%);
+}
+* { border-color: var(--border); }
+::selection { background: rgba(212,184,124,0.28); }
+
+.app-shell { position: relative; }
+.app-shell::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 64px 64px; opacity: .5;
 }
 
-/* Custom component classes */
 @layer components {
   .btn-primary {
-    @apply bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold transition-all duration-200;
+    background: var(--gold); color: #1e2430;
+    box-shadow: 0 8px 30px -10px rgba(212,184,124,0.55);
   }
-
+  .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
   .btn-secondary {
-    @apply bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-medium transition-all duration-200;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
   }
-
+  .btn-secondary:hover { background: var(--surface-hover); }
   .btn-danger {
-    @apply bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors duration-200 font-medium;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-medium transition-all duration-200;
+    background: rgba(217,92,103,0.12); color: var(--danger); border: 1px solid rgba(217,92,103,0.2);
   }
-
   .input-field {
-    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-200;
+    @apply w-full rounded-xl px-4 py-3 outline-none transition-all duration-200;
+    background: var(--surface-solid); color: var(--text); border: 1px solid var(--border);
   }
-
+  .input-field:focus { border-color: var(--border-strong); box-shadow: 0 0 0 4px var(--gold-soft); }
   .card {
-    @apply bg-white rounded-lg shadow-md p-6 border border-gray-200;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+  .glass-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(16px);
   }
 }
 
-/* Utility classes */
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+  .text-balance { text-wrap: balance; }
+  .text-gold { color: var(--gold); }
+  .bg-surface { background: var(--surface); }
+}
+
+/* Compatibility mapping for existing component classes */
+.bg-white { background-color: var(--surface-solid) !important; }
+.bg-gray-50, .bg-slate-50 { background-color: color-mix(in srgb, var(--bg-elev) 92%, transparent) !important; }
+.bg-gray-100, .bg-slate-100 { background-color: color-mix(in srgb, var(--text) 6%, transparent) !important; }
+.text-gray-900, .text-slate-900, .text-gray-800, .text-slate-800 { color: var(--text) !important; }
+.text-gray-700, .text-slate-700, .text-gray-600, .text-slate-600 { color: var(--muted) !important; }
+.text-gray-500, .text-slate-500, .text-gray-400 { color: var(--muted-2) !important; }
+.border-gray-200, .border-slate-200, .border-gray-100, .border-slate-100, .border-gray-300 { border-color: var(--border) !important; }
+.bg-gradient-to-br.from-gray-50.to-gray-100, .bg-gradient-to-br.from-slate-50.to-slate-100, .min-h-screen.bg-gradient-to-br {
+  background: transparent !important;
+}
+.shadow-sm, .shadow-md, .shadow-lg { box-shadow: var(--shadow) !important; }
+.text-blue-600, .text-teal-600, .text-teal-500 { color: var(--gold) !important; }
+.bg-blue-600 { background-color: var(--gold) !important; color: #1e2430 !important; }
+.hover\:bg-blue-700:hover { filter: brightness(1.05); }
+.from-teal-500, .from-teal-600, .to-teal-500, .to-teal-600 { --tw-gradient-from: var(--gold) var(--tw-gradient-from-position); --tw-gradient-to: #c9a45c var(--tw-gradient-to-position); }
+.text-red-600, .text-red-500 { color: var(--danger) !important; }
+.bg-red-50 { background-color: rgba(217,92,103,0.08) !important; }
+.border-red-200 { border-color: rgba(217,92,103,0.25) !important; }
+
+/* Chat bubbles / assistant */
+.bg-gradient-to-r.from-teal-600.to-teal-500 { background-image: linear-gradient(90deg, #d4b87c, #c2a163) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

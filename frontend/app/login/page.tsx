@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/providers/theme-toggle';
 import { signIn } from '@/lib/auth';
 import { useAuth } from '@/lib/auth-provider';
 
@@ -162,7 +163,7 @@ export default function LoginPage() {
                 className={`input-field ${
                   errors.password ? 'border-red-500 focus:ring-red-500' : ''
                 }`}
-                placeholder="••••••••"
+                placeholder="Enter your password"
                 disabled={isLoading}
                 aria-invalid={!!errors.password}
                 aria-describedby={errors.password ? 'password-error' : undefined}
