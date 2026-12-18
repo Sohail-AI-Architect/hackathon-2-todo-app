@@ -55,7 +55,7 @@ function EmptyState({ onAddTask }: { onAddTask?: () => void }) {
         All done for today. Time to relax.
       </h3>
       <p className="text-gray-500 mb-6 max-w-md mx-auto">
-        You've completed all your tasks. Take a break and come back when you're ready to add more.
+        You&apos;ve completed all your tasks. Take a break and come back when you&apos;re ready to add more.
       </p>
       {onAddTask && (
         <button

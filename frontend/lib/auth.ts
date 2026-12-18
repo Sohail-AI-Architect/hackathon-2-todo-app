@@ -67,7 +67,7 @@ export const signUp = async (email: string, password: string, name?: string) => 
       const errorMessage = typeof errorData.detail === 'string' 
         ? errorData.detail 
         : Array.isArray(errorData.detail)
-          ? errorData.detail.map((e: any) => e.msg || e.message).join(', ')
+          ? errorData.detail.map((e: { msg?: string; message?: string }) => e.msg || e.message).join(', ')
           : errorData.message || 'Failed to create account';
       
       return {

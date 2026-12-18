@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
 import ChatInterface from '@/components/chat/ChatInterface';
@@ -17,17 +17,12 @@ import Link from 'next/link';
 export default function ChatPage() {
   const router = useRouter();
   const { session, isLoading } = useAuth();
-  const [userId, setUserId] = useState<string | null>(null);
+  const userId = session?.user?.id ?? null;
 
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoading && !session) {
       router.push('/login');
-    }
-
-    // Extract user_id from session
-    if (session) {
-      setUserId(session.user.id);
     }
   }, [session, isLoading, router]);
 
