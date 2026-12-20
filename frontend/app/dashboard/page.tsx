@@ -2,12 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Task, getTasks, toggleComplete, deleteTask, updateTask } from '@/lib/api';
+import { Task, getTasks, toggleComplete, deleteTask } from '@/lib/api';
 import { useAuth } from '@/lib/auth-provider';
-import { RefreshCw } from 'lucide-react';
 import TaskForm from '@/components/todo/TaskForm';
 import TaskList from '@/components/todo/TaskList';
-import Analytics from '@/components/todo/Analytics';
 import DeleteConfirmModal from '@/components/todo/DeleteConfirmModal';
 
 /**
@@ -27,7 +25,7 @@ import DeleteConfirmModal from '@/components/todo/DeleteConfirmModal';
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { session } = useAuth();
+  useAuth();
 
   // Task state
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -35,13 +33,9 @@ export default function DashboardPage() {
   // UI state
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isFormCollapsed, setIsFormCollapsed] = useState(true);
 
   // Optimistic update tracking
   const [pendingToggleIds, setPendingToggleIds] = useState<Set<string>>(new Set());
-  const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<string>>(new Set());
-  const [pendingUpdateIds, setPendingUpdateIds] = useState<Set<string>>(new Set());
 
   // Edit mode state
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -75,17 +69,8 @@ export default function DashboardPage() {
       setTasks([]);
     } finally {
       setIsLoading(false);
-      setIsRefreshing(false);
     }
   }, []);
-
-  /**
-   * Handle manual refresh
-   */
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await fetchTasks();
-  }, [fetchTasks]);
 
   /**
    * Initial fetch on mount
@@ -223,7 +208,6 @@ export default function DashboardPage() {
 
     // Optimistic update: remove from UI immediately
     setTasks((prevTasks) => prevTasks.filter((task) => task.id !== idToDelete));
-    setPendingDeleteIds((prev) => new Set(prev).add(idToDelete));
     setIsDeleting(true);
     setDeleteTaskId(null);
 
@@ -245,81 +229,8 @@ export default function DashboardPage() {
       setError(errorMessage);
     } finally {
       setIsDeleting(false);
-      setPendingDeleteIds((prev) => {
-        const next = new Set(prev);
-        next.delete(idToDelete);
-        return next;
-      });
     }
   }, [deleteTaskId, tasks]);
-
-  /**
-   * Handle task update with optimistic update
-   */
-  const handleUpdateTask = useCallback(async (id: string, data: { title: string; description?: string }) => {
-    // Prevent duplicate updates
-    if (pendingUpdateIds.has(id)) {
-      return;
-    }
-
-    // Find the original task
-    const originalTask = tasks.find((task) => task.id === id);
-    if (!originalTask) {
-      return;
-    }
-
-    // Optimistic update: immediately update UI
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id
-          ? { ...task, ...data, updated_at: new Date().toISOString() }
-          : task
-      )
-    );
-
-    // Track pending update
-    setPendingUpdateIds((prev) => new Set(prev).add(id));
-
-    try {
-      const response = await updateTask(id, data);
-
-      if (response.error) {
-        // Revert optimistic update on error
-        setTasks((prevTasks) =>
-          prevTasks.map((task) =>
-            task.id === id ? originalTask : task
-          )
-        );
-        setError(response.error || 'Failed to update task. Please try again.');
-        return;
-      }
-
-      // Update with server response to ensure consistency
-      if (response.data) {
-        setTasks((prevTasks) =>
-          prevTasks.map((task) =>
-            task.id === id ? response.data! : task
-          )
-        );
-      }
-    } catch (err) {
-      // Revert optimistic update on error
-      setTasks((prevTasks) =>
-        prevTasks.map((task) =>
-          task.id === id ? originalTask : task
-        )
-      );
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      setError(errorMessage);
-    } finally {
-      // Remove from pending updates
-      setPendingUpdateIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-    }
-  }, [tasks, pendingUpdateIds]);
 
   /**
    * Scroll to task form

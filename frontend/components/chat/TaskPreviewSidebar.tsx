@@ -15,8 +15,8 @@
  * - Visual task status indicators
  */
 
-import React, { useState, useEffect } from 'react';
-import { CheckCircle, Circle, X, ChevronLeft, ChevronRight, ListTodo } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { CheckCircle, Circle, X, ChevronLeft, ListTodo } from 'lucide-react';
 
 export interface Task {
   id: number;
@@ -40,7 +40,7 @@ export interface TaskPreviewSidebarProps {
 }
 
 export const TaskPreviewSidebar: React.FC<TaskPreviewSidebarProps> = ({
-  apiBaseUrl = 'http://localhost:8000',
+  apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
   userId,
   maxTasks = 10,
   onToggle,
@@ -54,13 +54,13 @@ export const TaskPreviewSidebar: React.FC<TaskPreviewSidebarProps> = ({
   /**
    * Fetch tasks from backend
    */
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     if (!userId) return;
 
     setIsLoading(true);
     try {
       // TODO: Implement actual API call to fetch tasks
-      console.log('Fetching tasks for user:', userId);
+      console.log('Fetching tasks for user:', userId, 'from', apiBaseUrl);
 
       // Stub implementation - will be replaced with actual API call
       const stubTasks: Task[] = [
@@ -85,14 +85,14 @@ export const TaskPreviewSidebar: React.FC<TaskPreviewSidebarProps> = ({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [apiBaseUrl, userId, maxTasks]);
 
   // Load tasks on mount and when userId changes
   useEffect(() => {
     if (userId && isOpen) {
-      fetchTasks();
+      void fetchTasks();
     }
-  }, [userId, isOpen]);
+  }, [userId, isOpen, fetchTasks]);
 
   /**
    * Toggle sidebar visibility

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/providers/theme-toggle';
 import { signIn } from '@/lib/auth';
 import { useAuth } from '@/lib/auth-provider';
 
@@ -62,7 +61,7 @@ export default function LoginPage() {
           general: result.error || 'Invalid credentials. Please try again.',
         });
       }
-    } catch (error) {
+    } catch {
       setErrors({
         general: 'An unexpected error occurred. Please try again.',
       });

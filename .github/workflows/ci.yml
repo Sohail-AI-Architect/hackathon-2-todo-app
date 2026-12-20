@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 
 on:
   push:
@@ -31,3 +31,94 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Encoding and hygiene scan
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          skip_dirs = {'.git', 'node_modules', '.next', '__pycache__', '.venv', 'venv'}
+          binary_ext = {'.png','.jpg','.jpeg','.gif','.webp','.ico','.svg','.pdf','.woff','.woff2','.ttf','.eot','.otf','.mp4','.mp3','.zip','.gz','.pyc'}
+          bad = []
+          for root, dirs, files in os.walk('.'):
+            dirs[:] = [d for d in dirs if d not in skip_dirs]
+            for name in files:
+              p = Path(root) / name
+              if p.suffix.lower() in binary_ext:
+                continue
+              try:
+                b = p.read_bytes()
+              except Exception:
+                continue
+              if b'\x00' in b:
+                continue
+              s = b.decode('utf-8', errors='replace')
+              errs = []
+              if '\ufffd' in s: errs.append('FFFD')
+              if b.startswith(b'\xef\xbb\xbf'): errs.append('BOM')
+              if b'\r\n' in b: errs.append('CRLF')
+              if errs:
+                bad.append(f"{p.as_posix()}: {','.join(errs)}")
+          if bad:
+            print('ENCODING_ISSUES=' + str(len(bad)))
+            for x in bad[:50]:
+              print(x)
+            raise SystemExit(1)
+          print('ALL_TEXT_CLEAN')
+          PY
+
+      - name: Secret pattern scan
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          skip_dirs = {'.git', 'node_modules', '.next', '__pycache__', '.venv', 'venv'}
+          binary_ext = {'.png','.jpg','.jpeg','.gif','.webp','.ico','.svg','.pdf','.woff','.woff2','.ttf','.eot','.otf','.mp4','.mp3','.zip','.gz','.pyc'}
+          patterns = {
+            'OPENROUTER_KEY': re.compile(r'sk-or-v1-[A-Za-z0-9]{20,}'),
+            'OPENAI_KEY': re.compile(r'sk-(?:proj-)?[A-Za-z0-9]{20,}'),
+            'ANTHROPIC_KEY': re.compile(r'sk-ant-[A-Za-z0-9_-]{20,}'),
+            'GROQ_KEY': re.compile(r'gsk_[A-Za-z0-9]{20,}'),
+            'GITHUB_PAT': re.compile(r'ghp_[A-Za-z0-9]{20,}'),
+            'GITHUB_PAT2': re.compile(r'github_pat_[A-Za-z0-9_]{20,}'),
+            'AWS_KEY': re.compile(r'AKIA[0-9A-Z]{16}'),
+            'GOOGLE_KEY': re.compile(r'AIza[0-9A-Za-z_\-]{20,}'),
+            'SLACK': re.compile(r'xox[baprs]-[A-Za-z0-9-]{10,}'),
+            'PRIVATE_KEY': re.compile(r'-----BEGIN (?:RSA|OPENSSH|EC|PGP) PRIVATE KEY-----'),
+          }
+          allow_markers = ('YOUR_KEY_HERE','your-openrouter-api-key','REDACTED','placeholder','example','changeme','your-super-secret')
+          hits = []
+          for root, dirs, files in os.walk('.'):
+            dirs[:] = [d for d in dirs if d not in skip_dirs]
+            for name in files:
+              p = Path(root) / name
+              if p.suffix.lower() in binary_ext:
+                continue
+              try:
+                s = p.read_text(encoding='utf-8', errors='ignore')
+              except Exception:
+                continue
+              for i, line in enumerate(s.splitlines(), 1):
+                for label, rx in patterns.items():
+                  if rx.search(line) and not any(m in line for m in allow_markers):
+                    hits.append(f"{label}\t{p.as_posix()}:{i}")
+          if hits:
+            print('SECRET_SCAN_MATCHES=' + str(len(hits)))
+            for h in hits[:50]:
+              print(h)
+            raise SystemExit(1)
+          print('SECRET_SCAN=0_MATCHES')
+          PY

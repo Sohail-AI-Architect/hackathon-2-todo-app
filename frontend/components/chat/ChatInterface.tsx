@@ -109,7 +109,7 @@ export default function ChatInterface({ userId }: ChatInterfaceProps) {
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
-    } catch (error) {
+    } catch {
       const errorMessage: Message = {
         role: 'assistant',
         content: "I'm having trouble right now, please try again in a moment.",

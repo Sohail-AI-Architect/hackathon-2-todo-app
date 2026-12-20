@@ -76,8 +76,8 @@ export const signUp = async (email: string, password: string, name?: string) => 
       };
     }
 
-    const data = await response.json();
-    
+    await response.json();
+
     // Auto-login after signup
     return await signIn(email, password);
   } catch (error) {

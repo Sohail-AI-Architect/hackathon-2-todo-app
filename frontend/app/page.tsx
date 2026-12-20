@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight, CheckCircle2, MessageSquare, Shield, Sparkles, BarChart3 } from "lucide-react";
 import { ThemeToggle } from "@/components/providers/theme-toggle";
 

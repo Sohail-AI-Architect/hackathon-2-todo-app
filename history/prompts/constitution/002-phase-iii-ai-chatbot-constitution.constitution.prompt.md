@@ -171,7 +171,7 @@ tests:
 - Demo video ≤ 90 seconds showing natural language commands
 
 This constitution is the highest authority for Phase III.  
-Any proposed change that violates these rules must be rejected. OPENROUTER_API_KEY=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
+Any proposed change that violates these rules must be rejected. OPENROUTER_API_KEY=your-openrouter-api-key
 OPENAI_API_BASE=https://openrouter.ai/api/v1
 
 ## Response snapshot

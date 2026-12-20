@@ -1,5 +1,3 @@
-import { signOut, getCurrentUser } from './auth';
-
 /**
  * API Client for Todo App Backend
  *
@@ -8,7 +6,7 @@ import { signOut, getCurrentUser } from './auth';
  * trigger automatic sign-out and redirect to login.
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://iqra-sohail-2025-hackathon-2-backend.hf.space';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 /**
  * Task Types
@@ -191,7 +189,7 @@ export async function getTask(id: string): Promise<ApiResponse<Task>> {
   });
 }
 
-export default {
+const api = {
   getTasks,
   createTask,
   updateTask,
@@ -199,3 +197,5 @@ export default {
   toggleComplete,
   getTask,
 };
+
+export default api;

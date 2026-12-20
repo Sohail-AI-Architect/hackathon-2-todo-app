@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/providers/theme-toggle';
 import { signUp } from '@/lib/auth';
 import { useAuth } from '@/lib/auth-provider';
 

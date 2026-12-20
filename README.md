@@ -1,4 +1,4 @@
-﻿# TaskFlow — AI Todo Workspace (Hackathon 2)
+# TaskFlow — AI Todo Workspace (Hackathon 2)
 
 [![CI](https://github.com/Sohail-AI-Architect/hackathon-2-todo-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Sohail-AI-Architect/hackathon-2-todo-app/actions/workflows/ci.yml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
