@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useAuth } from '@/lib/auth-provider';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -27,7 +28,8 @@ export default function ChatInterface({ userId }: ChatInterfaceProps) {
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [authToken, setAuthToken] = useState<string | null>(null);
+  const { session } = useAuth();
+  const authToken = session?.token;
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -38,19 +40,6 @@ export default function ChatInterface({ userId }: ChatInterfaceProps) {
     { label: 'Show all', text: 'Show all tasks' },
     { label: 'Help', text: 'What can you do?' },
   ];
-
-  // Load auth token from localStorage on mount
-  useEffect(() => {
-    try {
-      const storedSession = localStorage.getItem('session');
-      if (storedSession) {
-        const parsed = JSON.parse(storedSession);
-        setAuthToken(parsed.token || null);
-      }
-    } catch (error) {
-      console.error('Failed to load auth token:', error);
-    }
-  }, []);
 
   // Auto-scroll to bottom of messages
   const scrollToBottom = () => {

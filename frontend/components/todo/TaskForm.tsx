@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent, useEffect } from 'react';
+import { useState, FormEvent } from 'react';
 import { createTask, updateTask, Task, TaskCreate } from '@/lib/api';
 
 /**
@@ -25,8 +25,8 @@ interface TaskFormProps {
 }
 
 export default function TaskForm({ onSuccess, onCancel, editTask, onCloseEdit }: TaskFormProps) {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+  const [title, setTitle] = useState(editTask?.title ?? '');
+  const [description, setDescription] = useState(editTask?.description ?? '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,14 +61,6 @@ export default function TaskForm({ onSuccess, onCancel, editTask, onCloseEdit }:
 
   // Determine if we're in edit mode
   const isEditMode = !!editTask;
-
-  // Pre-fill form when editTask changes
-  useEffect(() => {
-    if (editTask) {
-      setTitle(editTask.title);
-      setDescription(editTask.description || '');
-    }
-  }, [editTask]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

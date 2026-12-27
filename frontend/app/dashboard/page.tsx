@@ -47,12 +47,10 @@ export default function DashboardPage() {
   /**
    * Fetch tasks from API
    */
-  const fetchTasks = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
+  const loadTasks = useCallback(async () => {
     try {
       const response = await getTasks();
+      setError(null);
 
       if (response.error) {
         setError(response.error || 'Failed to load tasks');
@@ -76,8 +74,14 @@ export default function DashboardPage() {
    * Initial fetch on mount
    */
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    void loadTasks();
+  }, [loadTasks]);
+
+  const fetchTasks = useCallback(() => {
+    setIsLoading(true);
+    setError(null);
+    return loadTasks();
+  }, [loadTasks]);
 
   /**
    * Handle task creation/edit success
@@ -316,6 +320,7 @@ export default function DashboardPage() {
           {editingTask ? 'Edit Task' : 'Create New Task'}
         </h2>
         <TaskForm
+          key={editingTask?.id ?? "new"}
           onSuccess={handleTaskSaved}
           onCancel={editingTask ? handleCloseEdit : undefined}
           editTask={editingTask}
