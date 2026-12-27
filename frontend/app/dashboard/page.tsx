@@ -47,37 +47,34 @@ export default function DashboardPage() {
   /**
    * Fetch tasks from API
    */
-  const fetchTasks = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await getTasks();
-
-      if (response.error) {
-        setError(response.error || 'Failed to load tasks');
+  const loadTasks = useCallback((signal?: AbortSignal) => {
+    return getTasks()
+      .then(({ data, error }) => {
+        if (signal?.aborted) return;
+        setError(error || null);
+        setTasks(error ? [] : data ?? []);
+      })
+      .catch((err: unknown) => {
+        if (signal?.aborted) return;
+        setError(err instanceof Error ? err.message : 'An unexpected error occurred');
         setTasks([]);
-        return;
-      }
-
-      if (response.data) {
-        setTasks(response.data);
-      }
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      setError(errorMessage);
-      setTasks([]);
-    } finally {
-      setIsLoading(false);
-    }
+      })
+      .finally(() => {
+        if (!signal?.aborted) setIsLoading(false);
+      });
   }, []);
 
-  /**
-   * Initial fetch on mount
-   */
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    const controller = new AbortController();
+    void loadTasks(controller.signal);
+    return () => controller.abort();
+  }, [loadTasks]);
+
+  const fetchTasks = useCallback(() => {
+    setIsLoading(true);
+    setError(null);
+    return loadTasks();
+  }, [loadTasks]);
 
   /**
    * Handle task creation/edit success
@@ -316,6 +313,7 @@ export default function DashboardPage() {
           {editingTask ? 'Edit Task' : 'Create New Task'}
         </h2>
         <TaskForm
+          key={editingTask?.id ?? "new"}
           onSuccess={handleTaskSaved}
           onCancel={editingTask ? handleCloseEdit : undefined}
           editTask={editingTask}

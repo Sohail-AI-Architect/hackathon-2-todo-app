@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useMemo, useSyncExternalStore, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface User {
@@ -23,36 +23,47 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
+function subscribe(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  window.addEventListener('session-change', onChange);
+  return () => {
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener('session-change', onChange);
+  };
+}
 
-  // Load session from localStorage on mount
-  useEffect(() => {
+function readSession() {
+  try {
+    return localStorage.getItem('session');
+  } catch {
+    return null;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  // Return a stable primitive snapshot and reserve undefined for server rendering.
+  const raw = useSyncExternalStore<string | null | undefined>(subscribe, readSession, () => undefined);
+  const isLoading = raw === undefined;
+  const session = useMemo<Session | null>(() => {
+    if (!raw) return null;
     try {
-      const storedSession = localStorage.getItem('session');
-      if (storedSession) {
-        const parsed = JSON.parse(storedSession);
-        setSession(parsed);
-      }
-    } catch (error) {
-      console.error('Failed to load session:', error);
-      localStorage.removeItem('session');
-    } finally {
-      setIsLoading(false);
+      const parsed = JSON.parse(raw);
+      return parsed?.user && typeof parsed.token === 'string' ? parsed : null;
+    } catch {
+      return null;
     }
-  }, []);
+  }, [raw]);
 
   const login = (token: string, user: User) => {
     const newSession = { user, token };
-    setSession(newSession);
     localStorage.setItem('session', JSON.stringify(newSession));
+    window.dispatchEvent(new Event('session-change'));
   };
 
   const logout = () => {
-    setSession(null);
     localStorage.removeItem('session');
+    window.dispatchEvent(new Event('session-change'));
     router.push('/login');
   };
 
