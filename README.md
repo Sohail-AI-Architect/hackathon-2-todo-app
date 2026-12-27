@@ -10,6 +10,12 @@ TaskFlow is a full-stack AI-powered todo workspace built for Hackathon 2. It com
 
 **Live demo:** https://hackathon-2-todo-app-six.vercel.app
 
+## Try the demo
+
+Create a task in the workspace and compare its status with the progress view. Review the API origin settings before connecting a hosted frontend.
+
+[Open the demo](https://hackathon-2-todo-app-six.vercel.app) · [Inspect CI runs](https://github.com/Sohail-AI-Architect/hackathon-2-todo-app/actions)
+
 ## API browser access
 
 The backend allows the live frontend at `https://hackathon-2-todo-app-six.vercel.app`. Development (the default) also allows `http://localhost:3000` and `http://127.0.0.1:3000`. Set `ENVIRONMENT=production` on the deployed API to exclude local origins. To replace the list, set `CORS_ORIGINS` to comma-separated frontend origins including the scheme and port, without paths or wildcards. An empty value disables cross-origin access.
@@ -69,6 +75,24 @@ backend/     # FastAPI backend
 specs/       # Hackathon specs/history artifacts
 docs/        # Screenshots
 ```
+
+<details>
+<summary>Blank configuration checklist</summary>
+
+Copy only the settings you need into local environment files. Keep credentials outside Git.
+
+| Template | Variable | Local value |
+| --- | --- | --- |
+| [.env.example](.env.example) | `NEXT_PUBLIC_API_URL` | |
+| [.env.example](.env.example) | `NEXT_PUBLIC_SITE_URL` | |
+| [.env.example](.env.example) | `NEXT_PUBLIC_OPENAI_DOMAIN_KEY` | |
+| [.env.example](.env.example) | `NEXT_PUBLIC_AUTH_ENABLED` | |
+| [.env.example](.env.example) | `NEXT_PUBLIC_APP_NAME` | |
+| [.env.example](.env.example) | `NEXT_PUBLIC_CHAT_ENABLED` | |
+| [.env.example](.env.example) | `DATABASE_URL` | |
+| [.env.example](.env.example) | `BETTER_AUTH_SECRET` | |
+
+</details>
 
 ## Local Setup (Frontend)
 
