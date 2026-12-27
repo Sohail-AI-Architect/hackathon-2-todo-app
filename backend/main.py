@@ -6,8 +6,7 @@ with CORS middleware, routers, and startup events.
 """
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-import os
+from cors_config import configure_cors
 
 from db import create_db_and_tables
 from routes import tasks
@@ -23,15 +22,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Configure CORS middleware
-# Allows frontend at http://localhost:3000 to access backend API
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],  # Allow all HTTP methods (GET, POST, PUT, DELETE, PATCH)
-    allow_headers=["*"],  # Allow all headers (including Authorization)
-)
+configure_cors(app)
 
 
 @app.on_event("startup")

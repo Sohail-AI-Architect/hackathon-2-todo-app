@@ -10,6 +10,12 @@ TaskFlow is a full-stack AI-powered todo workspace built for Hackathon 2. It com
 
 **Live demo:** https://hackathon-2-todo-app-six.vercel.app
 
+## API browser access
+
+The backend allows the live frontend at `https://hackathon-2-todo-app-six.vercel.app`. Development (the default) also allows `http://localhost:3000` and `http://127.0.0.1:3000`. Set `ENVIRONMENT=production` on the deployed API to exclude local origins. To replace the list, set `CORS_ORIGINS` to comma-separated frontend origins including the scheme and port, without paths or wildcards. An empty value disables cross-origin access.
+
+Run `python -m unittest test_cors` from `backend/` to check preflight behavior without connecting to the database.
+
 ## Screenshots
 
 | Home (Dark) | Home (Light) |
